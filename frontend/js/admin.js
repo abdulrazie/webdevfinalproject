@@ -226,7 +226,7 @@ function renderModeBadge() {
     if (isOffline) {
         greeting.innerHTML = `
             <span>Logged in as: <strong>${auth.getUsername()}</strong></span>
-            <span style="background: rgba(245, 158, 11, 0.2); color: #f59e0b; border: 1px solid #f59e0b; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; margin-left: 8px;" title="Backend server offline. Data runs in demo mode.">⚡ Demo Mode (Backend Offline)</span>
+            <span style="background: rgba(245, 158, 11, 0.2); color: #f59e0b; border: 1px solid #f59e0b; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; margin-left: 8px;" title="Backend server offline. Data runs in demo mode."> Demo Mode (Backend Offline)</span>
         `;
     } else {
         greeting.innerHTML = `
