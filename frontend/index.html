@@ -7,6 +7,7 @@
     <title>BP Tech | PC Components & Custom PC Catalogue</title>
     <link rel="stylesheet" href="css/styles.css">
     <link rel="stylesheet" href="css/responsive.css">
+    <script src="https://js.stripe.com/dahlia/stripe.js"></script>
 </head>
 
 <body>
@@ -169,12 +170,24 @@
             </div>
             <div class="cart-actions">
                 <button type="button" class="btn-clear-cart" onclick="clearCart()">Clear</button>
-                <button type="button" class="btn-checkout-wa" onclick="checkoutCartWhatsApp()">
-                    <span>💬</span> Buy / Checkout via WhatsApp
+                <button type="button" class="btn-checkout-wa" id="btnStripeCheckout" onclick="openStripeCheckout()" style="background: #635bff;">
+                    <span>💳</span> Payment 
                 </button>
             </div>
         </div>
     </aside>
+
+    <!-- Stripe Embedded Checkout Modal -->
+    <div id="stripeCheckoutModal" style="display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75); z-index: 2000; align-items: center; justify-content: center; padding: 20px; overflow-y: auto;">
+        <div style="background: #111827; border: 1px solid #374151; border-radius: 10px; max-width: 620px; width: 100%; padding: 24px; position: relative; max-height: 90vh; overflow-y: auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <h4 style="margin: 0; color: #fff;">Checkout</h4>
+                <button type="button" onclick="closeStripeCheckout()" style="background: transparent; border: none; color: #9ca3af; font-size: 1.25rem; cursor: pointer;">✕</button>
+            </div>
+            <div id="stripeCheckoutError" style="display: none; color: #f87171; margin-bottom: 12px; font-size: 0.9rem;"></div>
+            <div id="checkout-form"></div>
+        </div>
+    </div>
 
     <!-- Scripts: [MEMBER 3: JavaScript and Frontend Integration Developer] -->
     <script src="js/config.js"></script>
@@ -182,6 +195,7 @@
     <script src="js/whatsapp.js"></script>
     <script src="js/catalogue.js"></script>
     <script src="js/cart.js"></script>
+    <script src="js/stripe-checkout.js"></script>
 </body>
 
 </html>

@@ -309,7 +309,9 @@ async function loadProducts() {
             condition: activeCondition || null,
             search: currentSearchTerm || null
         });
+        window.latestApiProducts = products;
     } catch (err) {
+        window.latestApiProducts = null;
         console.warn("Backend API not reachable. Rendering offline preview catalog.", err);
         // Offline fallback filter using stored products or defaults
         const localList = (function() {
@@ -478,7 +480,7 @@ function createProductCard(product) {
                 ${stockBadgeHTML}
             </div>
             <div class="card-action-buttons">
-                <button type="button" class="btn-add-cart" ${isOutOfStock ? "disabled" : ""} onclick="handleAddToCart(${product.product_id}, false)">
+                <button type="button" class="btn-add-cart" ${isOutOfStock ? "disabled" : ""} onclick="handleAddToCart(${product.product_id}, true)">
                      Add to Cart
                 </button>
                 <button type="button" class="btn-buy-now" ${isOutOfStock ? "disabled" : ""} onclick="handleAddToCart(${product.product_id}, true)">

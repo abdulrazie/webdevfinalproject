@@ -24,6 +24,7 @@ from app.routers import (
     products_router,
     inventory_router,
     stock_movements_router,
+    checkout_router,
 )
 
 
@@ -89,6 +90,7 @@ app.include_router(suppliers_router)
 app.include_router(products_router)
 app.include_router(inventory_router)
 app.include_router(stock_movements_router)
+app.include_router(checkout_router)
 
 
 @app.get("/api/health", tags=["Health"])

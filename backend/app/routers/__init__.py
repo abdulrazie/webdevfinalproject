@@ -10,6 +10,7 @@ from app.routers.suppliers import router as suppliers_router
 from app.routers.products import router as products_router
 from app.routers.inventory import router as inventory_router
 from app.routers.stock_movements import router as stock_movements_router
+from app.routers.checkout import router as checkout_router
 
 __all__ = [
     "auth_router",
@@ -18,4 +19,5 @@ __all__ = [
     "products_router",
     "inventory_router",
     "stock_movements_router",
+    "checkout_router",
 ]

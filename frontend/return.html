@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Status | BP Tech</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body style="display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 24px;">
+    <div style="background: #111827; border: 1px solid #374151; border-radius: 12px; padding: 32px; max-width: 480px; width: 100%; text-align: center;">
+        <h2 id="statusTitle" style="color: #fff; margin-bottom: 12px;">Checking payment status...</h2>
+        <p id="statusMessage" style="color: #9ca3af; margin-bottom: 24px;">Please wait while we verify your Stripe Checkout session.</p>
+        <a href="index.html" class="btn-primary" style="display: inline-block; text-decoration: none;">Return to Store</a>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script>
+        (async function checkStatus() {
+            const params = new URLSearchParams(window.location.search);
+            const sessionId = params.get("session_id");
+            const titleEl = document.getElementById("statusTitle");
+            const msgEl = document.getElementById("statusMessage");
+
+            if (!sessionId) {
+                titleEl.textContent = "No Checkout Session Found";
+                msgEl.textContent = "Missing session_id in URL.";
+                return;
+            }
+
+            if (sessionId.startsWith("demo_cs_")) {
+                try {
+                    const sessions = JSON.parse(localStorage.getItem("bp_tech_demo_stripe_sessions") || "{}");
+                    const demoSession = sessions[sessionId];
+
+                    if (!demoSession) {
+                        titleEl.textContent = "Demo Session Not Found";
+                        msgEl.textContent = "This demo checkout session has expired or does not exist.";
+                        return;
+                    }
+
+                    if (!demoSession.processed && Array.isArray(demoSession.items)) {
+                        // Deduct stock from bp_tech_products
+                        const productsRaw = localStorage.getItem("bp_tech_products");
+                        if (productsRaw) {
+                            const products = JSON.parse(productsRaw);
+                            demoSession.items.forEach((item) => {
+                                const prod = products.find((p) => p.product_id == item.product_id);
+                                if (prod && prod.inventory) {
+                                    prod.inventory.quantity_available = Math.max(
+                                        0,
+                                        (prod.inventory.quantity_available || 0) - item.quantity
+                                    );
+                                    const reorder = prod.inventory.reorder_level || 5;
+                                    prod.inventory.is_low_stock = prod.inventory.quantity_available <= reorder;
+                                }
+                            });
+                            localStorage.setItem("bp_tech_products", JSON.stringify(products));
+                        }
+
+                        // Record OUT stock movements in bp_tech_movements
+                        let movements = [];
+                        try {
+                            movements = JSON.parse(localStorage.getItem("bp_tech_movements") || "[]");
+                        } catch (e) {
+                            movements = [];
+                        }
+                        const methodNote = demoSession.payment_method ? ` via ${demoSession.payment_method}` : "";
+                        demoSession.items.forEach((item, idx) => {
+                            movements.unshift({
+                                movement_id: Date.now() + idx,
+                                movement_date: new Date().toISOString(),
+                                product_id: item.product_id,
+                                product_name: item.product_name || `Product #${item.product_id}`,
+                                movement_type: "OUT",
+                                quantity: item.quantity,
+                                remarks: `Demo Stripe Checkout${methodNote} (${sessionId})`
+                            });
+                        });
+                        localStorage.setItem("bp_tech_movements", JSON.stringify(movements));
+
+                        demoSession.processed = true;
+                        sessions[sessionId] = demoSession;
+                        localStorage.setItem("bp_tech_demo_stripe_sessions", JSON.stringify(sessions));
+                    }
+
+                    localStorage.removeItem("bp_tech_cart");
+                    titleEl.textContent = "Payment Successful! (Demo Mode)";
+                    const totalStr = typeof demoSession.total_amount === "number"
+                        ? ` (RM ${demoSession.total_amount.toFixed(2)})`
+                        : "";
+                    const viaMethod = demoSession.payment_method ? ` via ${demoSession.payment_method}` : "";
+                    msgEl.textContent = demoSession.customer_email
+                        ? `Demo order${totalStr} paid${viaMethod}! Confirmation simulated for ${demoSession.customer_email}. Stock has been updated in Demo Mode.`
+                        : `Thank you for your demo purchase${totalStr}${viaMethod} at BP Tech! Stock has been updated in Demo Mode.`;
+                } catch (err) {
+                    titleEl.textContent = "Demo Verification Error";
+                    msgEl.textContent = err.message;
+                }
+                return;
+            }
+
+            try {
+                const apiBase = typeof CONFIG !== "undefined" ? CONFIG.API_BASE_URL : "http://127.0.0.1:8000/api";
+                const res = await fetch(`${apiBase}/checkout-session/${encodeURIComponent(sessionId)}`);
+                const data = await res.json();
+
+                if (!res.ok) throw new Error(data.detail || "Unable to verify session.");
+
+                if (data.status === "complete" || data.payment_status === "paid") {
+                    titleEl.textContent = "Payment Successful!";
+                    msgEl.textContent = data.customer_email
+                        ? `Thank you! A confirmation has been sent to ${data.customer_email}.`
+                        : "Thank you for your purchase at BP Tech!";
+                    try { localStorage.removeItem("bp_tech_cart"); } catch (e) {}
+                } else {
+                    titleEl.textContent = `Payment Status: ${data.status}`;
+                    msgEl.textContent = "Your payment was not completed. You can return to the store and try again.";
+                }
+            } catch (err) {
+                titleEl.textContent = "Verification Error";
+                msgEl.textContent = err.message;
+            }
+        })();
+    </script>
+</body>
+
+</html>
