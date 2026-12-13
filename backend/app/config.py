@@ -7,9 +7,9 @@ Configuration and environment variable management.
 import os
 from dotenv import load_dotenv
 
-# Load .env file from backend directory if present
+# Load .env file from backend directory if present (respect existing shell/Render env vars)
 _ENV_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env")
-load_dotenv(dotenv_path=_ENV_PATH, override=True)
+load_dotenv(dotenv_path=_ENV_PATH, override=False)
 
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./bp_tech.db")
 SECRET_KEY = os.getenv("SECRET_KEY", "bp_tech_secret_key_change_in_production_2026")
