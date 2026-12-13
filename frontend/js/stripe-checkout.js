@@ -248,7 +248,7 @@ function renderDemoStripeCheckout(container, errorEl, cart) {
                         <label style="display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; cursor: pointer; background: #1f2937;">
                             <span style="display: flex; align-items: center; gap: 10px; color: #f9fafb; font-weight: 500;">
                                 <input type="radio" name="demoPaymentMethod" value="link" style="accent-color: #3b82f6;">
-                                <span>⚡ Link (1-Click Checkout)</span>
+                                <span> Link (1-Click Checkout)</span>
                             </span>
                             <span style="font-size: 0.75rem; color: #10b981;">Instant</span>
                         </label>
