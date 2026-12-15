@@ -24,7 +24,7 @@
             <nav>
                 <ul class="nav-links">
                     <li><a href="#catalogue" class="nav-link">Catalogue</a></li>
-                    <li><a href="#custom-pc" class="nav-link">Custom PC Build</a></li>
+                    <li><a href="pc-builder.html" class="nav-link">Custom PC Build</a></li>
                     <li><a href="#contact" class="nav-link">Contact Us</a></li>
                     <li><a href="admin-login.html" class="btn-admin">Admin Portal</a></li>
                     <li>
@@ -113,10 +113,15 @@
                     for spec recommendations, budget optimization, and free thermal testing.
                 </p>
             </div>
-            <a href="https://wa.me/60123456789?text=Hi%20BP%20Tech,%20I%20want%20to%20request%20a%20quote%20for%20a%20Custom%20PC%20build"
-                target="_blank" class="btn-whatsapp-hero">
-                <span>💬</span> Request PC Build Quote
-            </a>
+            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                <a href="pc-builder.html" class="btn-primary" style="text-decoration: none; display: inline-flex; align-items: center;">
+                    🛠️ Open Custom PC Builder
+                </a>
+                <a href="https://wa.me/60123456789?text=Hi%20BP%20Tech,%20I%20want%20to%20request%20a%20quote%20for%20a%20Custom%20PC%20build"
+                    target="_blank" class="btn-whatsapp-hero">
+                    <span>💬</span> Request PC Build Quote
+                </a>
+            </div>
         </section>
     </main>
 
@@ -170,9 +175,9 @@
             </div>
             <div class="cart-actions">
                 <button type="button" class="btn-clear-cart" onclick="clearCart()">Clear</button>
-                <button type="button" class="btn-checkout-wa" id="btnStripeCheckout" onclick="openStripeCheckout()" style="background: #635bff;">
-                    <span>💳</span> Payment 
-                </button>
+                <a href="checkout.html" class="btn-checkout-wa" id="btnDedicatedCheckout" style="background: #635bff; text-decoration: none; justify-content: center;">
+                    <span>💳</span> Proceed to Checkout
+                </a>
             </div>
         </div>
     </aside>

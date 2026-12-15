@@ -382,8 +382,13 @@ database/
 └── frontend/                                  # [MEMBERS 2 & 3: Frontend Team]
     ├── index.html                             # [Member 2] Customer catalogue & WhatsApp section
     ├── product-detail.html                    # [Member 2] Product detail page
+    ├── pc-builder.html                        # Custom PC Builder page
+    ├── checkout.html                          # Dedicated Stripe Embedded Checkout page
+    ├── return.html                            # Stripe payment verification & stock deduction page
     ├── admin-login.html                       # [Member 2] Administrator login page
     ├── admin-dashboard.html                   # [Member 2] Admin inventory & movements dashboard
+    ├── admin-suppliers.html                   # Admin supplier & category management page
+    ├── admin-reports.html                     # Admin inventory valuation & restock reports
     ├── css/                                   # [Member 2: Frontend Developer - Styles]
     │   ├── styles.css                         # Customer catalogue styles (dark tech theme)
     │   ├── admin.css                          # Admin dashboard styles & modals
@@ -392,27 +397,63 @@ database/
         ├── config.js                          # API base URL & WhatsApp settings
         ├── api.js                             # Fetch API client helper
         ├── auth.js                            # Admin token management & route protection
+        ├── cart.js                            # Shopping cart state (`bp_tech_cart`)
         ├── catalogue.js                       # Dynamic catalogue rendering & filtering
+        ├── pc-builder.js                      # Custom PC Builder logic
+        ├── checkout.js                        # Dedicated checkout page logic
+        ├── stripe-checkout.js                 # Stripe Embedded Checkout integration
         ├── admin.js                           # Admin inventory CRUD & stock movements
+        ├── admin-suppliers.js                 # Admin supplier & category CRUD
+        ├── admin-reports.js                   # Inventory valuation, restock & CSV/PDF export
         └── whatsapp.js                        # WhatsApp enquiry link generator
 ```
 
-## 11. Quick Start Guide
+## 11. Quick Start Guide (Windows PowerShell)
 
-### 1. Backend Setup (Member 1)
-```bash
-cd backend
+### 1. Virtual Environment & Dependencies
+From the project root (`webdevproject/`):
+```powershell
 python -m venv .venv
-.venv\Scripts\activate       # On Windows (.venv/bin/activate on macOS/Linux)
-pip install -r requirements.txt
-python -m app.seed_data      # Seeds tables and sample BP Tech components
-uvicorn main:app --reload
+.\.venv\Scripts\Activate.ps1
+pip install -r backend\requirements.txt
 ```
-- API Base URL: `http://127.0.0.1:8000`
-- Interactive Swagger UI: `http://127.0.0.1:8000/docs`
-- Default Admin Account: Username `admin`, Password `admin123`
 
-### 2. Frontend Setup (Members 2 & 3)
-- Open `frontend/index.html` in your browser or with VS Code Live Server (`http://127.0.0.1:5500`).
-- The frontend connects automatically to the FastAPI backend API at `http://127.0.0.1:8000/api`.
-- When the backend is not running, the customer catalogue displays built-in preview products so frontend work can continue uninterrupted.
+### 2. Environment Variables (`backend\.env`)
+Copy `backend\.env.example` to `backend\.env` and supply your PostgreSQL (or Neon PostgreSQL) and Stripe test credentials:
+```powershell
+Copy-Item backend\.env.example backend\.env
+```
+Required variables in `backend\.env`:
+- `DATABASE_URL` (e.g. `postgresql+psycopg://USER:PASSWORD@HOST:5432/DATABASE` or your Neon PostgreSQL connection string)
+- `SECRET_KEY` (strong random JWT signing secret)
+- `ALGORITHM` (`HS256`)
+- `ACCESS_TOKEN_EXPIRE_MINUTES` (`60` or `480`)
+- `STRIPE_SECRET_KEY` (`sk_test_...`)
+- `STRIPE_PUBLISHABLE_KEY` (`pk_test_...`)
+- `STRIPE_WEBHOOK_SECRET` (`whsec_...`)
+- `DOMAIN` (`http://127.0.0.1:8000`)
+
+### 3. Database Schema & Seed Data
+To initialize tables and seed sample BP Tech products (only when your database is empty):
+```powershell
+cd backend
+..\.venv\Scripts\python.exe -m app.seed_data
+```
+If using `psql` directly with PostgreSQL, you can also inspect `backend/sql/schema.sql` and `backend/sql/seed.sql`.
+
+### 4. Start the Application
+From `backend/`:
+```powershell
+..\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+- **Storefront**: `http://127.0.0.1:8000/`
+- **Custom PC Builder**: `http://127.0.0.1:8000/pc-builder.html`
+- **Dedicated Checkout**: `http://127.0.0.1:8000/checkout.html`
+- **Admin Login**: `http://127.0.0.1:8000/admin-login.html` (default: `admin` / `admin123`)
+- **API Documentation (Swagger UI)**: `http://127.0.0.1:8000/docs`
+- **ReDoc**: `http://127.0.0.1:8000/redoc`
+
+### 5. Testing & Verification
+1. Verify backend health at `http://127.0.0.1:8000/api/health`.
+2. Log in via `admin-login.html` and test **Dashboard** (`admin-dashboard.html`), **Suppliers & Categories** (`admin-suppliers.html`), and **Reports** (`admin-reports.html`).
+3. Browse `index.html`, assemble a build in `pc-builder.html`, add items to the cart, and test payment flow in `checkout.html` using Stripe test mode (`pk_test_...` / `sk_test_...`).

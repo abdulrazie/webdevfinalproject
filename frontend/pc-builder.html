@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BP Tech | Custom PC Builder</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <style>
+        .builder-wrap {
+            padding: 36px 20px 60px;
+            flex: 1;
+        }
+
+        .builder-grid {
+            display: grid;
+            grid-template-columns: 1.35fr 1fr;
+            gap: 28px;
+            align-items: start;
+        }
+
+        @media (max-width: 960px) {
+            .builder-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .slot-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 18px 20px;
+            margin-bottom: 14px;
+            transition: var(--transition);
+        }
+
+        .slot-card:hover {
+            border-color: rgba(91, 131, 180, 0.5);
+        }
+
+        .slot-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            gap: 12px;
+        }
+
+        .slot-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .slot-optional {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            background: var(--bg-secondary);
+            padding: 2px 8px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+        }
+
+        .slot-select {
+            width: 100%;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 10px 12px;
+            color: var(--text-primary);
+            font-size: 0.92rem;
+            outline: none;
+        }
+
+        .slot-select:focus {
+            border-color: var(--accent-blue);
+        }
+
+        .slot-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .summary-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            position: sticky;
+            top: 90px;
+            box-shadow: var(--shadow-card);
+        }
+
+        .summary-panel h2 {
+            font-size: 1.2rem;
+            color: #fff;
+            margin-bottom: 14px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .build-summary-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 9px 0;
+            border-bottom: 1px solid rgba(52, 59, 68, 0.55);
+            font-size: 0.88rem;
+        }
+
+        .build-summary-row:last-child {
+            border-bottom: none;
+        }
+
+        .build-total-box {
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px dashed var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .builder-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .builder-note {
+            margin-top: 16px;
+            padding: 12px;
+            background: rgba(91, 131, 180, 0.08);
+            border: 1px solid rgba(91, 131, 180, 0.25);
+            border-radius: var(--radius-sm);
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            line-height: 1.45;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <div class="container nav-container">
+            <a href="index.html" class="brand">
+                <div class="brand-logo">BP</div>
+                <div class="brand-text">
+                    <h1>BP TECH</h1>
+                    <span>Computer Shop &amp; PC Builder</span>
+                </div>
+            </a>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="index.html" class="nav-link">Catalogue</a></li>
+                    <li><a href="pc-builder.html" class="nav-link" style="color: var(--accent-blue-hover); font-weight: 600;">Custom PC Build</a></li>
+                    <li><a href="checkout.html" class="nav-link">Checkout</a></li>
+                    <li><a href="admin-login.html" class="btn-admin">Admin Portal</a></li>
+                    <li>
+                        <button type="button" class="btn-cart-nav" id="cartNavBtn" onclick="toggleCartDrawer()">
+                            🛒 Cart <span class="cart-badge" id="cartCountBadge">0</span>
+                        </button>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container builder-wrap">
+        <div style="margin-bottom: 26px;">
+            <h1 style="font-size: 1.75rem; color: #fff; margin-bottom: 6px;">Custom PC Builder</h1>
+            <p style="color: var(--text-secondary); font-size: 0.94rem;">
+                Select components from our live Parit Raja inventory to configure your custom build, add parts to your cart, or enquire with our technicians.
+            </p>
+        </div>
+
+        <div id="builderError" style="display: none; padding: 14px; background: rgba(201, 111, 112, 0.14); border: 1px solid var(--accent-red); border-radius: var(--radius-sm); color: #fca5a5; margin-bottom: 20px;"></div>
+
+        <div class="builder-grid">
+            <!-- Left: Component Slots -->
+            <section id="componentSlotsContainer">
+                <div class="slot-card" style="text-align: center; color: var(--text-muted);">
+                    Loading available components from database...
+                </div>
+            </section>
+
+            <!-- Right: Build Summary -->
+            <aside class="summary-panel">
+                <h2>Build Summary</h2>
+                <div id="buildSummaryList">
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">No components selected yet.</p>
+                </div>
+
+                <div class="build-total-box">
+                    <span>Total Build Cost</span>
+                    <span id="buildTotalPrice">RM 0.00</span>
+                </div>
+
+                <div class="builder-actions">
+                    <button type="button" id="addBuildToCartBtn" class="btn-primary" style="width: 100%; padding: 12px;">
+                        🛒 Add Selected Parts to Cart
+                    </button>
+                    <button type="button" id="whatsappBuildBtn" class="btn-checkout-wa" style="width: 100%; padding: 12px; justify-content: center;">
+                        <span>💬</span> Enquire Build on WhatsApp
+                    </button>
+                    <button type="button" id="resetBuildBtn" class="btn-clear-cart" style="width: 100%; padding: 10px;">
+                        Reset Selection
+                    </button>
+                </div>
+
+                <div class="builder-note">
+                    <strong>Note:</strong> Components are filtered by category from live stock. Please confirm CPU socket, RAM generation, and PSU wattage with our technicians before assembly.
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <!-- Slide-Out Shopping Cart Drawer -->
+    <div class="cart-overlay" id="cartOverlay" onclick="toggleCartDrawer()"></div>
+    <aside class="cart-drawer" id="cartDrawer">
+        <div class="cart-drawer-header">
+            <h4>🛒 Your PC Hardware Cart</h4>
+            <button type="button" class="cart-close-btn" onclick="toggleCartDrawer()">✕</button>
+        </div>
+        <div class="cart-drawer-body" id="cartItemsContainer"></div>
+        <div class="cart-drawer-footer">
+            <div class="cart-total-row">
+                <span>Total Estimate:</span>
+                <strong id="cartTotalPrice">RM 0.00</strong>
+            </div>
+            <div class="cart-actions">
+                <button type="button" class="btn-clear-cart" onclick="clearCart()">Clear</button>
+                <a href="checkout.html" class="btn-checkout-wa" style="background: #635bff; text-decoration: none; justify-content: center;">
+                    <span>💳</span> Checkout
+                </a>
+            </div>
+        </div>
+    </aside>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2026 BP Tech Computer Shop, Parit Raja, Batu Pahat, Johor. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/pc-builder.js"></script>
+</body>
+
+</html>

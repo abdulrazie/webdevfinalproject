@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BP Tech | Suppliers &amp; Categories</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+    <!-- Shared Admin Topbar -->
+    <header class="admin-navbar">
+        <div class="admin-nav-title">
+            <div class="brand-logo" style="width: 32px; height: 32px; font-size: 0.95rem;">BP</div>
+            <span>BP Tech Inventory Control</span>
+            <span class="admin-nav-badge">Admin Mode</span>
+        </div>
+        <nav class="admin-nav-links" style="display: flex; align-items: center; gap: 18px; flex-wrap: wrap;">
+            <a href="admin-dashboard.html" class="nav-link">Dashboard</a>
+            <a href="admin-suppliers.html" class="nav-link" style="color: var(--accent-blue-hover); font-weight: 600;">Suppliers &amp; Categories</a>
+            <a href="admin-reports.html" class="nav-link">Reports</a>
+        </nav>
+        <div class="admin-user-controls">
+            <a href="index.html" class="nav-link" target="_blank">View Live Store ↗</a>
+            <span style="color: var(--text-muted); font-size: 0.85rem;" id="adminUserGreeting">Logged in as: admin</span>
+            <button id="logoutBtn" class="btn-logout">Sign Out</button>
+        </div>
+    </header>
+
+    <main class="admin-container">
+        <div id="toastAlert" class="alert-toast"></div>
+
+        <!-- Page Header -->
+        <div style="margin-bottom: 24px;">
+            <h1 style="font-size: 1.65rem; color: #fff; margin-bottom: 6px;">Suppliers &amp; Product Categories</h1>
+            <p style="color: var(--text-secondary); font-size: 0.92rem;">
+                Manage hardware distributors, direct sourcing contacts, and product categories used across the catalogue and inventory.
+            </p>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs-header">
+            <button class="tab-btn active" data-tab="tab-suppliers">Suppliers Directory</button>
+            <button class="tab-btn" data-tab="tab-categories">Product Categories</button>
+        </div>
+
+        <!-- TAB 1: Suppliers -->
+        <section id="tab-suppliers" class="tab-pane active">
+            <div class="table-card">
+                <div class="table-toolbar">
+                    <input type="text" id="supplierSearchInput" class="table-search" placeholder="Search supplier name, phone, email, or address...">
+                    <button type="button" id="openAddSupplierBtn" class="btn-primary" style="padding: 9px 20px;">+ Add Supplier</button>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Supplier Name</th>
+                            <th>Phone</th>
+                            <th>Email</th>
+                            <th>Address</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="suppliersTableBody">
+                        <tr><td colspan="5" style="text-align: center; color: var(--text-muted);">Loading suppliers...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- TAB 2: Categories -->
+        <section id="tab-categories" class="tab-pane" style="display: none;">
+            <div class="table-card">
+                <div class="table-toolbar">
+                    <input type="text" id="categorySearchInput" class="table-search" placeholder="Search category name or description...">
+                    <button type="button" id="openAddCategoryBtn" class="btn-primary" style="padding: 9px 20px;">+ Add Category</button>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Category Name</th>
+                            <th>Description</th>
+                            <th>Products</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="categoriesTableBody">
+                        <tr><td colspan="4" style="text-align: center; color: var(--text-muted);">Loading categories...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Supplier Add/Edit Modal -->
+    <div id="supplierModal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="supplierModalTitle">Add New Supplier</h3>
+                <button type="button" class="btn-close-modal" id="closeSupplierModalBtn">✕</button>
+            </div>
+            <form id="supplierForm">
+                <input type="hidden" id="editSupplierId">
+                <div class="form-group">
+                    <label for="supplierName" class="form-label">Supplier Name *</label>
+                    <input type="text" id="supplierName" class="form-control" required placeholder="e.g. Ban Leong Technologies">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="supplierPhone" class="form-label">Contact Number</label>
+                        <input type="text" id="supplierPhone" class="form-control" placeholder="e.g. +603-8024 8888">
+                    </div>
+                    <div class="form-group">
+                        <label for="supplierEmail" class="form-label">Email Address</label>
+                        <input type="email" id="supplierEmail" class="form-control" placeholder="e.g. sales@supplier.com.my">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="supplierAddress" class="form-label">Address</label>
+                    <textarea id="supplierAddress" class="form-control" rows="3" placeholder="Supplier street address, city, state"></textarea>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 20px;">
+                    <button type="button" class="btn-sm btn-discontinue" id="cancelSupplierModalBtn" style="padding: 10px 18px;">Cancel</button>
+                    <button type="submit" id="saveSupplierBtn" class="btn-primary" style="padding: 10px 24px;">Save Supplier</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Category Add/Edit Modal -->
+    <div id="categoryModal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="categoryModalTitle">Add New Category</h3>
+                <button type="button" class="btn-close-modal" id="closeCategoryModalBtn">✕</button>
+            </div>
+            <form id="categoryForm">
+                <input type="hidden" id="editCategoryId">
+                <div class="form-group">
+                    <label for="categoryName" class="form-label">Category Name *</label>
+                    <input type="text" id="categoryName" class="form-control" required placeholder="e.g. Processors">
+                </div>
+                <div class="form-group">
+                    <label for="categoryDescription" class="form-label">Description</label>
+                    <textarea id="categoryDescription" class="form-control" rows="3" placeholder="Short description of products in this category"></textarea>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 20px;">
+                    <button type="button" class="btn-sm btn-discontinue" id="cancelCategoryModalBtn" style="padding: 10px 18px;">Cancel</button>
+                    <button type="submit" id="saveCategoryBtn" class="btn-primary" style="padding: 10px 24px;">Save Category</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/admin-suppliers.js"></script>
+</body>
+</html>

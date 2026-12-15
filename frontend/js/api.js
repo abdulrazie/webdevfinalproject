@@ -32,7 +32,11 @@ const api = {
             if (response.status === 401 && !url.includes("/auth/login")) {
                 localStorage.removeItem(CONFIG.AUTH_TOKEN_KEY);
                 localStorage.removeItem(CONFIG.AUTH_USER_KEY);
-                if (window.location.pathname.includes("admin-dashboard")) {
+                if (
+                    window.location.pathname.includes("admin-dashboard") ||
+                    window.location.pathname.includes("admin-suppliers") ||
+                    window.location.pathname.includes("admin-reports")
+                ) {
                     window.location.href = "admin-login.html";
                 }
             }
@@ -73,12 +77,13 @@ const api = {
     // ==========================================
     // Products Endpoints
     // ==========================================
-    async getProducts({ category_id = null, condition = null, search = null, status = null } = {}) {
+    async getProducts({ category_id = null, condition = null, search = null, status = null, include_discontinued = false } = {}) {
         const params = new URLSearchParams();
         if (category_id) params.append("category_id", category_id);
         if (condition) params.append("condition", condition);
         if (search) params.append("search", search);
         if (status) params.append("status", status);
+        if (include_discontinued) params.append("include_discontinued", "true");
 
         const query = params.toString() ? `?${params.toString()}` : "";
         return this.request(`/products${query}`);
@@ -126,6 +131,21 @@ const api = {
         });
     },
 
+    async updateCategory(categoryId, categoryData) {
+        return this.request(`/categories/${categoryId}`, {
+            method: "PUT",
+            headers: this.getHeaders(),
+            body: JSON.stringify(categoryData)
+        });
+    },
+
+    async deleteCategory(categoryId) {
+        return this.request(`/categories/${categoryId}`, {
+            method: "DELETE",
+            headers: this.getHeaders()
+        });
+    },
+
     // ==========================================
     // Suppliers Endpoints
     // ==========================================
@@ -140,6 +160,21 @@ const api = {
             method: "POST",
             headers: this.getHeaders(),
             body: JSON.stringify(supplierData)
+        });
+    },
+
+    async updateSupplier(supplierId, supplierData) {
+        return this.request(`/suppliers/${supplierId}`, {
+            method: "PUT",
+            headers: this.getHeaders(),
+            body: JSON.stringify(supplierData)
+        });
+    },
+
+    async deleteSupplier(supplierId) {
+        return this.request(`/suppliers/${supplierId}`, {
+            method: "DELETE",
+            headers: this.getHeaders()
         });
     },
 

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BP Tech | Inventory Reports</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <style>
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .report-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .report-section {
+            margin-bottom: 32px;
+        }
+
+        .report-section-title {
+            font-size: 1.15rem;
+            color: #fff;
+            margin-bottom: 14px;
+        }
+
+        .status-pill {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: var(--radius-sm);
+            font-size: 0.76rem;
+            font-weight: 700;
+        }
+
+        .pill-out {
+            background: rgba(201, 111, 112, 0.16);
+            color: #f87171;
+            border: 1px solid rgba(201, 111, 112, 0.4);
+        }
+
+        .pill-low {
+            background: rgba(201, 154, 75, 0.16);
+            color: #fbbf24;
+            border: 1px solid rgba(201, 154, 75, 0.4);
+        }
+
+        @media print {
+            .admin-navbar,
+            .report-actions,
+            .alert-toast {
+                display: none !important;
+            }
+            body {
+                background: #fff !important;
+                color: #000 !important;
+            }
+            .table-card,
+            .stat-card {
+                background: #fff !important;
+                color: #000 !important;
+                border: 1px solid #ccc !important;
+            }
+            .data-table th,
+            .data-table td,
+            .stat-number,
+            .report-section-title,
+            h1 {
+                color: #000 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Shared Admin Topbar -->
+    <header class="admin-navbar">
+        <div class="admin-nav-title">
+            <div class="brand-logo" style="width: 32px; height: 32px; font-size: 0.95rem;">BP</div>
+            <span>BP Tech Inventory Control</span>
+            <span class="admin-nav-badge">Admin Mode</span>
+        </div>
+        <nav class="admin-nav-links" style="display: flex; align-items: center; gap: 18px; flex-wrap: wrap;">
+            <a href="admin-dashboard.html" class="nav-link">Dashboard</a>
+            <a href="admin-suppliers.html" class="nav-link">Suppliers &amp; Categories</a>
+            <a href="admin-reports.html" class="nav-link" style="color: var(--accent-blue-hover); font-weight: 600;">Reports</a>
+        </nav>
+        <div class="admin-user-controls">
+            <a href="index.html" class="nav-link" target="_blank">View Live Store ↗</a>
+            <span style="color: var(--text-muted); font-size: 0.85rem;" id="adminUserGreeting">Logged in as: admin</span>
+            <button id="logoutBtn" class="btn-logout">Sign Out</button>
+        </div>
+    </header>
+
+    <main class="admin-container">
+        <div id="toastAlert" class="alert-toast"></div>
+
+        <!-- Report Header & Export Controls -->
+        <div class="report-header">
+            <div>
+                <h1 style="font-size: 1.65rem; color: #fff; margin-bottom: 6px;">Inventory Valuation &amp; Restock Reports</h1>
+                <p style="color: var(--text-secondary); font-size: 0.92rem;" id="reportGeneratedAt">
+                    Calculated from live PostgreSQL product and inventory records.
+                </p>
+            </div>
+            <div class="report-actions">
+                <button type="button" id="exportValuationCsvBtn" class="btn-sm btn-edit" style="padding: 9px 16px; font-size: 0.88rem;">Export Valuation CSV</button>
+                <button type="button" id="exportRestockCsvBtn" class="btn-sm btn-stock" style="padding: 9px 16px; font-size: 0.88rem;">Export Restock CSV</button>
+                <button type="button" id="printReportBtn" class="btn-primary" style="padding: 9px 18px;">Print / Save PDF</button>
+            </div>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-title">Active Products</span>
+                <span class="stat-number" id="repTotalProducts">0</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-title">Total Stock Units</span>
+                <span class="stat-number" id="repTotalUnits">0</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-title">Total Retail Valuation</span>
+                <span class="stat-number" id="repTotalValue">RM 0.00</span>
+            </div>
+            <div class="stat-card alert-card">
+                <span class="stat-title">Items Needing Restock</span>
+                <span class="stat-number" id="repRestockCount">0</span>
+            </div>
+        </div>
+
+        <!-- Section 1: Inventory Valuation by Category -->
+        <section class="report-section">
+            <h2 class="report-section-title">1. Inventory Valuation by Category</h2>
+            <div class="table-card">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Category</th>
+                            <th>Active Products</th>
+                            <th>Total Stock Units</th>
+                            <th>Retail Valuation (RM)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="valuationTableBody">
+                        <tr><td colspan="4" style="text-align: center; color: var(--text-muted);">Loading valuation report...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Section 2: Restock & Out-of-Stock Report -->
+        <section class="report-section">
+            <h2 class="report-section-title">2. Restock &amp; Out-of-Stock Report</h2>
+            <div class="table-card">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Status</th>
+                            <th>SKU</th>
+                            <th>Product Name</th>
+                            <th>Category</th>
+                            <th>Current Stock</th>
+                            <th>Reorder Level</th>
+                            <th>Supplier</th>
+                        </tr>
+                    </thead>
+                    <tbody id="restockTableBody">
+                        <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Loading restock report...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/admin-reports.js"></script>
+</body>
+</html>
