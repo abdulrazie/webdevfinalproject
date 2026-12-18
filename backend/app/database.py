@@ -5,7 +5,7 @@ Database engine, session factory, and base model declaration.
 Supports PostgreSQL (production) with automatic SQLite fallback for local testing.
 """
 
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.orm import declarative_base, sessionmaker
 from app.config import DATABASE_URL
 
@@ -25,6 +25,15 @@ engine = create_engine(
     pool_pre_ping=True,
     echo=False
 )
+
+if not db_url.startswith("sqlite"):
+    @event.listens_for(engine, "connect")
+    def _set_pg_search_path(dbapi_connection, connection_record):
+        cursor = dbapi_connection.cursor()
+        cursor.execute("CREATE SCHEMA IF NOT EXISTS public")
+        cursor.execute("SET search_path TO public")
+        cursor.close()
+        dbapi_connection.commit()
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
