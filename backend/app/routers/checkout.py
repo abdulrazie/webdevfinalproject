@@ -5,8 +5,10 @@ Stripe Embedded Checkout Router
 
 from typing import List
 import json
+import posixpath
+from urllib.parse import urlparse
 import stripe
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
@@ -31,8 +33,43 @@ class CreateCheckoutSessionRequest(BaseModel):
     items: List[CheckoutItem] = Field(min_length=1)
 
 
+def _resolve_return_base_url(request: Request) -> str:
+    """Resolve the frontend base URL for Stripe's return_url from the incoming request."""
+    referer = request.headers.get("referer")
+    if referer:
+        parsed = urlparse(referer)
+        if parsed.scheme in ("http", "https") and parsed.netloc:
+            path = parsed.path or ""
+            if path.endswith(".html") or path.endswith(".htm"):
+                base_path = posixpath.dirname(path).rstrip("/")
+            else:
+                base_path = path.rstrip("/")
+            return f"{parsed.scheme}://{parsed.netloc}{base_path}"
+
+    origin = request.headers.get("origin")
+    if origin and origin != "null":
+        parsed = urlparse(origin)
+        if parsed.scheme in ("http", "https") and parsed.netloc:
+            return f"{parsed.scheme}://{parsed.netloc}"
+
+    forwarded_proto = request.headers.get("x-forwarded-proto")
+    forwarded_host = request.headers.get("x-forwarded-host")
+    if forwarded_proto and forwarded_host:
+        return f"{forwarded_proto}://{forwarded_host}"
+
+    base_url = str(request.base_url).rstrip("/")
+    if base_url.startswith(("http://", "https://")):
+        return base_url
+
+    return DOMAIN.rstrip("/")
+
+
 @router.post("/create-checkout-session")
-def create_checkout_session(payload: CreateCheckoutSessionRequest, db: Session = Depends(get_db)):
+def create_checkout_session(
+    payload: CreateCheckoutSessionRequest,
+    request: Request,
+    db: Session = Depends(get_db),
+):
     """Create a Stripe Checkout Session for the embedded payment form using live catalogue prices."""
     if not STRIPE_SECRET_KEY or STRIPE_SECRET_KEY.endswith("..."):
         raise HTTPException(
@@ -81,6 +118,8 @@ def create_checkout_session(payload: CreateCheckoutSessionRequest, db: Session =
 
     mode = "payment"
 
+    return_base_url = _resolve_return_base_url(request)
+
     session_params = {
         "ui_mode": "form",
         "mode": mode,
@@ -91,7 +130,7 @@ def create_checkout_session(payload: CreateCheckoutSessionRequest, db: Session =
         "shipping_address_collection": {"allowed_countries": ["MY"]},
         "name_collection": {"individual": {"enabled": True}},
         "integration_identifier": "custom_embedded_web_0001",
-        "return_url": f"{DOMAIN}/return.html?session_id={{CHECKOUT_SESSION_ID}}",
+        "return_url": f"{return_base_url}/return.html?session_id={{CHECKOUT_SESSION_ID}}",
         "line_items": line_items,
         "metadata": {
             "items": json.dumps(
